@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בהלת הברזלים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&family=Heebo:wght@200;300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080a0f; --bg-2:#0d1018; --panel:#111521; --line:#1c2535;
+    --ink:#e8ecf4; --ink-dim:#8a94a8; --ink-faint:#4a5468;
+    --heat:#ff6a2c; --heat-2:#ffb43d; --heat-glow:rgba(255,106,44,.55);
+    --cool:#34e0ff; --cool-2:#5c7bff; --cool-glow:rgba(52,224,255,.45);
+    --grid:rgba(52,224,255,.05);
+    --bull:#3ddc84; --bear:#ff4d6d;
+    --iris:#c084fc;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:'Heebo',sans-serif;font-weight:300;overflow-x:hidden;line-height:1.7;-webkit-font-smoothing:antialiased}
+  .mono{font-family:'Space Mono',monospace;direction:ltr;unicode-bidi:isolate}
+
+  /* ---------- atmospheric background ---------- */
+  .bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .bg-grid{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse 90% 70% at 50% 40%,#000 30%,transparent 90%);animation:gridDrift 24s linear infinite}
+  @keyframes gridDrift{from{background-position:0 0}to{background-position:46px 46px}}
+  .bg-glow{background:radial-gradient(60vw 60vw at 80% 10%,rgba(255,106,44,.10),transparent 60%),radial-gradient(55vw 55vw at 10% 90%,rgba(52,224,255,.10),transparent 60%);transition:background .8s}
+  body.bubble .bg-glow{background:radial-gradient(60vw 60vw at 75% 8%,rgba(192,132,252,.12),transparent 60%),radial-gradient(55vw 55vw at 12% 92%,rgba(255,77,109,.12),transparent 60%)}
+  body.report .bg-glow{background:radial-gradient(60vw 60vw at 82% 6%,rgba(52,224,255,.10),transparent 60%),radial-gradient(55vw 55vw at 10% 94%,rgba(61,220,132,.09),transparent 60%)}
+  #spark{position:fixed;inset:0;z-index:1;pointer-events:none}
+  .scan{position:fixed;left:0;right:0;height:140px;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(52,224,255,.05),transparent);animation:scan 9s linear infinite}
+  @keyframes scan{0%{top:-140px}100%{top:100vh}}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 26px;backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(8,10,15,.85),transparent);border-bottom:1px solid transparent;transition:border-color .4s}
+  .topbar.solid{border-bottom-color:var(--line);background:rgba(8,10,15,.92)}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Rubik';font-weight:900;letter-spacing:.5px;font-size:15px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--heat);box-shadow:0 0 12px var(--heat);animation:pulse 1.6s ease-in-out infinite}
+  body.bubble .dot{background:var(--bear);box-shadow:0 0 12px var(--bear)}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+  .status{font-family:'Space Mono';font-size:11px;color:var(--ink-dim);direction:ltr;letter-spacing:1px}
+  .status b{color:var(--cool)}
+  body.bubble .status b{color:var(--bear)}
+
+  .prog{position:fixed;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--cool),var(--heat));z-index:60;width:0%;box-shadow:0 0 12px var(--heat-glow)}
+  body.bubble .prog{background:linear-gradient(90deg,var(--iris),var(--bear))}
+
+  /* ---------- sections ---------- */
+  section{position:relative;z-index:2;padding:110px 24px;max-width:1040px;margin:0 auto}
+  .eyebrow{font-family:'Space Mono';direction:ltr;font-size:12px;letter-spacing:3px;color:var(--cool);text-transform:uppercase;margin-bottom:18px;display:inline-flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--cool);opacity:.6}
+  h1{font-family:'Rubik';font-weight:900;line-height:1.05;letter-spacing:-.5px}
+  h2{font-family:'Rubik';font-weight:900;font-size:clamp(28px,5vw,52px);line-height:1.08;margin-bottom:22px;letter-spacing:-.5px}
+  h3{font-family:'Rubik';font-weight:700;font-size:22px;margin-bottom:10px}
+  p{font-size:clamp(16px,2.1vw,19px);color:var(--ink-dim);max-width:62ch}
+  p strong{color:var(--ink);font-weight:600}
+  .lead{font-size:clamp(18px,2.6vw,23px);color:var(--ink);font-weight:300}
+
+  /* ---------- HERO ---------- */
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:120px}
+  .hero h1{font-size:clamp(44px,10vw,120px)}
+  .hero h1 .l1{display:block;color:var(--ink)}
+  .hero h1 .l2{display:block;background:linear-gradient(120deg,var(--heat-2),var(--heat) 50%,#ff3d6e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px var(--heat-glow))}
+  .hero-sub{margin-top:28px;font-size:clamp(17px,2.4vw,22px);color:var(--ink-dim);max-width:56ch}
+  .scrollcue{position:absolute;bottom:38px;right:50%;transform:translateX(50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink-faint);font-family:'Space Mono';font-size:11px;letter-spacing:2px;direction:ltr}
+  .mouse{width:24px;height:38px;border:2px solid var(--ink-faint);border-radius:14px;position:relative}
+  .mouse::after{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:4px;height:7px;border-radius:2px;background:var(--cool);animation:wheel 1.6s ease-in-out infinite}
+  @keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,12px)}}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.12s}.reveal.d2{transition-delay:.24s}.reveal.d3{transition-delay:.36s}.reveal.d4{transition-delay:.48s}
+
+  /* ---------- cards / vs ---------- */
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px}
+  @media(max-width:720px){.vs{grid-template-columns:1fr}}
+  .card{background:linear-gradient(160deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:18px;padding:30px;position:relative;overflow:hidden;transition:transform .4s,border-color .4s}
+  .card:hover{transform:translateY(-6px)}
+  .card .tag{font-family:'Space Mono';direction:ltr;font-size:11px;letter-spacing:2px;color:var(--ink-faint);margin-bottom:14px}
+  .card.then{border-color:#243245}.card.then .ico{color:var(--cool)}
+  .card.now{border-color:rgba(255,106,44,.4)}.card.now:hover{border-color:var(--heat)}.card.now .ico{color:var(--heat)}
+  .ico{font-size:34px;margin-bottom:14px;display:block}
+  .card h3{color:var(--ink)} .card p{font-size:16px}
+  .card.now::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--heat),var(--heat-2));animation:heatPulse 2s ease-in-out infinite}
+  @keyframes heatPulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+  /* ---------- meter ---------- */
+  .meterwrap{margin-top:46px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:34px}
+  .meter-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+  .meter-head .label{font-family:'Rubik';font-weight:700;font-size:17px}
+  .meter-head .read{font-family:'Space Mono';direction:ltr;font-size:15px;color:var(--heat-2)}
+  .bar{height:22px;border-radius:12px;background:#0a0d14;border:1px solid var(--line);overflow:hidden;position:relative}
+  .bar .fill{height:100%;width:0;border-radius:12px;background:linear-gradient(90deg,var(--cool),var(--heat-2) 60%,var(--heat));box-shadow:0 0 18px var(--heat-glow);transition:width 1.8s cubic-bezier(.2,.8,.2,1)}
+  .bar .ticks{position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 6px;align-items:center;pointer-events:none}
+  .bar .ticks span{width:1px;height:60%;background:rgba(255,255,255,.06)}
+  .meter-foot{display:flex;justify-content:space-between;margin-top:10px;font-family:'Space Mono';direction:ltr;font-size:11px;color:var(--ink-faint)}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:42px}
+  @media(max-width:720px){.stats{grid-template-columns:1fr}}
+  .stat{background:linear-gradient(160deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:16px;padding:26px;text-align:center}
+  .stat .num{font-family:'Rubik';font-weight:900;font-size:clamp(34px,6vw,52px);background:linear-gradient(120deg,var(--cool),var(--heat-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+  .stat .cap{font-size:14px;color:var(--ink-dim);margin-top:10px}
+
+  /* ---------- racks ---------- */
+  .fortress{display:flex;gap:6px;justify-content:center;margin-top:40px;flex-wrap:wrap}
+  .rack{width:54px;height:150px;border-radius:8px;background:linear-gradient(180deg,#141a26,#0c1019);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:7px 6px;position:relative;overflow:hidden}
+  .rack .u{flex:1;border-radius:2px;background:#1a2230;position:relative;overflow:hidden}
+  .rack .u::after{content:"";position:absolute;left:4px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--cool);box-shadow:0 0 6px var(--cool);animation:blink 1.4s steps(2) infinite}
+  .rack .u:nth-child(2n)::after{animation-delay:.5s}
+  .rack .u:nth-child(3n)::after{animation-delay:.9s;background:var(--heat);box-shadow:0 0 6px var(--heat)}
+  @keyframes blink{0%{opacity:.2}50%{opacity:1}}
+  .rack.hot{border-color:var(--heat);box-shadow:0 0 26px var(--heat-glow)}
+  .heatwave{position:absolute;top:-30px;left:0;right:0;height:30px;background:radial-gradient(circle at 50% 100%,var(--heat-glow),transparent 70%);filter:blur(6px);opacity:0;transition:opacity 1s}
+  .rack.hot .heatwave{opacity:.9;animation:rise 2.4s ease-in-out infinite}
+  @keyframes rise{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-8px) scaleX(1.15)}}
+
+  /* ---------- chips ---------- */
+  .logos{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+  .chip{padding:12px 22px;border:1px solid var(--line);border-radius:40px;font-family:'Rubik';font-weight:700;font-size:16px;color:var(--ink);background:var(--panel);transition:.35s}
+  .chip:hover{border-color:var(--cool);color:var(--cool);box-shadow:0 0 22px var(--cool-glow);transform:translateY(-3px)}
+  .chip .mono{font-size:11px;color:var(--ink-faint);display:block;margin-top:2px}
+
+  /* ---------- risks ---------- */
+  .risks{margin-top:40px;display:flex;flex-direction:column;gap:16px}
+  .risk{display:flex;gap:20px;align-items:flex-start;background:linear-gradient(90deg,rgba(255,106,44,.06),transparent);border-right:3px solid var(--heat);border-radius:0 14px 14px 0;padding:22px 24px;transition:.4s}
+  .risk:hover{background:linear-gradient(90deg,rgba(255,106,44,.13),transparent);transform:translateX(-6px)}
+  .risk .n{font-family:'Space Mono';direction:ltr;font-size:30px;font-weight:700;color:var(--heat);line-height:1;min-width:46px}
+  .risk h3{color:var(--ink)} .risk p{font-size:16px;margin-top:4px}
+
+  /* ---------- checks ---------- */
+  .checks{margin-top:36px;display:grid;gap:14px}
+  .check{display:flex;align-items:center;gap:16px;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);transition:.4s}
+  .check:hover{border-color:var(--cool);background:linear-gradient(90deg,rgba(52,224,255,.06),var(--panel))}
+  .check .box{width:26px;height:26px;border-radius:7px;border:2px solid var(--cool);display:flex;align-items:center;justify-content:center;color:var(--cool);font-weight:800;flex-shrink:0;font-size:15px}
+  .check span{color:var(--ink);font-size:16px}
+  .check span small{display:block;color:var(--ink-dim);font-size:14px;font-weight:300}
+
+  /* ---------- field ---------- */
+  .field{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:38px}
+  @media(max-width:720px){.field{grid-template-columns:1fr}}
+  .fcard{background:linear-gradient(160deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:18px;padding:30px;position:relative;overflow:hidden}
+  .fcard .ico{font-size:30px}
+  .fcard.nuke{border-color:rgba(52,224,255,.35)}.fcard.nuke .ico{color:var(--cool)}
+  .fcard h3{color:var(--ink)} .fcard p{font-size:16px}
+  .fcard .orbit{position:absolute;top:-40px;left:-40px;width:120px;height:120px;border:1px solid rgba(52,224,255,.2);border-radius:50%}
+  .fcard .orbit::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--cool);box-shadow:0 0 10px var(--cool);transform-origin:0 64px;animation:orbit 4s linear infinite}
+  @keyframes orbit{to{transform:rotate(360deg)}}
+
+  /* ---------- verdict + CTA ---------- */
+  .bottomline{text-align:center;padding-top:60px}
+  .verdict{background:linear-gradient(160deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:24px;padding:46px 34px;margin-top:36px;position:relative;overflow:hidden}
+  .verdict::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 0%,rgba(255,106,44,.10),transparent);pointer-events:none}
+  .verdict .go{color:var(--heat-2)} .verdict .stop{color:var(--ink-dim)}
+  .next{margin-top:64px;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .nextbtn{position:relative;display:inline-flex;align-items:center;gap:14px;padding:20px 40px;border-radius:60px;cursor:pointer;border:none;font-family:'Rubik';font-weight:900;font-size:clamp(18px,3vw,24px);color:#0a0d14;background:linear-gradient(110deg,var(--heat-2),var(--heat) 60%,#ff3d6e);transition:transform .3s,box-shadow .3s;animation:breathe 2.6s ease-in-out infinite;overflow:hidden}
+  .nextbtn:hover{transform:scale(1.05) translateY(-3px);box-shadow:0 14px 50px var(--heat-glow)}
+  .nextbtn .arrow{font-size:26px;transition:transform .3s}
+  .nextbtn:hover .arrow{transform:translateX(-8px)}
+  @keyframes breathe{0%,100%{box-shadow:0 6px 30px rgba(255,106,44,.25)}50%{box-shadow:0 6px 48px rgba(255,106,44,.55)}}
+  .nextbtn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine 3.4s ease-in-out infinite}
+  @keyframes shine{0%{left:-60%}55%,100%{left:140%}}
+  .nexthint{font-family:'Space Mono';direction:ltr;font-size:12px;color:var(--ink-faint);letter-spacing:1px}
+  footer{text-align:center;padding:50px 24px 70px;color:var(--ink-faint);font-family:'Space Mono';direction:ltr;font-size:12px;position:relative;z-index:2}
+
+  /* ================= PART 2 — BUBBLE ================= */
+  #part2,#part3{display:none}
+  body.bubble #part1{display:none}
+  body.bubble #part2{display:block}
+  body.report #part1{display:none}
+  body.report #part3{display:block}
+
+  .hero-bubble h1 .l2{background:linear-gradient(120deg,#f0abfc,var(--iris) 45%,#7dd3fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 28px rgba(192,132,252,.5))}
+  .eyebrow.warn{color:var(--bear)}.eyebrow.warn::before{background:var(--bear)}
+
+  /* gap visual: spend vs revenue */
+  .gap{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:42px;align-items:end}
+  @media(max-width:560px){.gap{grid-template-columns:1fr 1fr}}
+  .gapcol{text-align:center}
+  .gapbar{margin:0 auto;width:84px;border-radius:14px 14px 0 0;position:relative;overflow:hidden}
+  .gapbar.big{height:0;background:linear-gradient(180deg,var(--bear),#a31b38);box-shadow:0 0 30px rgba(255,77,109,.4);transition:height 1.8s cubic-bezier(.2,.8,.2,1)}
+  .gapbar.small{height:0;background:linear-gradient(180deg,var(--bull),#1f9c5c);transition:height 1.8s cubic-bezier(.2,.8,.2,1) .2s}
+  .gapcol .v{font-family:'Rubik';font-weight:900;font-size:clamp(22px,4vw,32px);margin-bottom:8px}
+  .gapcol.spend .v{color:var(--bear)} .gapcol.rev .v{color:var(--bull)}
+  .gapcol .lab{font-size:14px;color:var(--ink-dim);margin-top:10px}
+  .gapnote{text-align:center;margin:22px auto 0;color:var(--ink-dim);font-size:15px}
+
+  /* money loop diagram */
+  .loopwrap{margin:46px auto 0;max-width:440px}
+  .loop{position:relative;width:100%;aspect-ratio:1;max-width:420px;margin:0 auto}
+  .loop .track{position:absolute;inset:8%;border:2px dashed rgba(192,132,252,.35);border-radius:50%;animation:spin 28s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loop .center{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,rgba(192,132,252,.18),transparent 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .loop .center .big{font-family:'Rubik';font-weight:900;font-size:clamp(22px,5vw,34px);background:linear-gradient(120deg,#f0abfc,#7dd3fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .loop .center .sm{font-size:12px;color:var(--ink-dim);margin-top:2px}
+  .node{position:absolute;width:96px;height:96px;margin:-48px;border-radius:50%;background:linear-gradient(160deg,var(--panel),var(--bg-2));border:1px solid var(--iris);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 24px rgba(192,132,252,.2)}
+  .node b{font-family:'Rubik';font-weight:700;font-size:14px;color:var(--ink)}
+  .node small{font-family:'Space Mono';direction:ltr;font-size:10px;color:var(--iris);margin-top:2px}
+  .node.n1{top:8%;left:50%} .node.n2{top:74%;left:84%} .node.n3{top:74%;left:16%}
+  .pkt{position:absolute;top:50%;left:50%;width:0;height:0}
+  .pkt i{position:absolute;width:13px;height:13px;border-radius:50%;background:var(--heat-2);box-shadow:0 0 12px var(--heat-2);font-size:0;transform-origin:0 0;margin-top:-6px;margin-left:-6px}
+  .orb{animation:orbloop 6s linear infinite}
+  @keyframes orbloop{to{transform:rotate(360deg)}}
+  .loop-legend{text-align:center;margin-top:24px;color:var(--ink-dim);font-size:15px}
+  .loop-legend b{color:var(--ink)}
+
+  /* scorecards bull vs bear */
+  .score{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:42px}
+  @media(max-width:760px){.score{grid-template-columns:1fr}}
+  .sc{border-radius:20px;padding:28px;border:1px solid var(--line);background:linear-gradient(160deg,var(--panel),var(--bg-2))}
+  .sc.bear{border-color:rgba(255,77,109,.4)}
+  .sc.bull{border-color:rgba(61,220,132,.4)}
+  .sc .schead{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .sc .schead .e{font-size:30px}
+  .sc .schead h3{margin:0}
+  .sc.bear h3{color:var(--bear)} .sc.bull h3{color:var(--bull)}
+  .sc ul{list-style:none}
+  .sc li{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:15.5px;color:var(--ink);display:flex;gap:10px}
+  .sc li:last-child{border-bottom:none}
+  .sc li .m{flex-shrink:0;font-weight:800}
+  .sc.bear li .m{color:var(--bear)} .sc.bull li .m{color:var(--bull)}
+  .sc li small{display:block;color:var(--ink-dim);font-size:13.5px;font-weight:300;margin-top:2px}
+
+  /* comparison table */
+  .ctable{margin-top:42px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .crow{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-bottom:1px solid var(--line)}
+  .crow:last-child{border-bottom:none}
+  .crow>div{padding:16px 18px;font-size:14.5px}
+  .crow .rh{color:var(--ink-dim);font-weight:600;background:rgba(255,255,255,.02)}
+  .crow.head>div{font-family:'Rubik';font-weight:700;font-size:13px;background:var(--panel)}
+  .crow.head .c2000{color:var(--bear)} .crow.head .c2026{color:var(--cool)}
+  .crow .c2000{color:#c9b3b8} .crow .c2026{color:#cfe9f2}
+  @media(max-width:620px){.crow{grid-template-columns:1fr;gap:0}.crow .rh{border-bottom:1px dashed rgba(255,255,255,.07)}}
+
+  /* quote */
+  .quote{margin-top:46px;background:linear-gradient(160deg,rgba(192,132,252,.08),var(--bg-2));border:1px solid rgba(192,132,252,.3);border-radius:20px;padding:38px 34px;text-align:center;position:relative}
+  .quote .mark{font-family:'Rubik';font-weight:900;font-size:60px;color:rgba(192,132,252,.35);line-height:.5}
+  .quote p{font-size:clamp(19px,3vw,26px);color:var(--ink);max-width:none;margin:14px auto 10px;font-weight:300;line-height:1.4}
+  .quote .who{font-family:'Space Mono';direction:ltr;font-size:13px;color:var(--iris);letter-spacing:1px}
+
+  /* you / takeaway */
+  .you{margin-top:42px;display:grid;gap:16px}
+  .youcard{display:flex;gap:18px;align-items:flex-start;padding:24px;border-radius:16px;border:1px solid var(--line);background:var(--panel);transition:.4s}
+  .youcard:hover{transform:translateX(-6px)}
+  .youcard.safe{border-right:3px solid var(--bull)}
+  .youcard.danger{border-right:3px solid var(--bear)}
+  .youcard .e{font-size:30px;flex-shrink:0}
+  .youcard h3{color:var(--ink)} .youcard p{font-size:15.5px;margin-top:4px}
+
+  .verdict.b::before{background:radial-gradient(60% 60% at 50% 0%,rgba(192,132,252,.12),transparent)}
+  .verdict.b{border-color:rgba(192,132,252,.3)}
+  .backbtn{background:transparent;border:1px solid var(--line);color:var(--ink-dim);border-radius:50px;padding:14px 28px;font-family:'Rubik';font-weight:700;font-size:16px;cursor:pointer;transition:.3s;display:inline-flex;align-items:center;gap:10px;animation:none}
+  .backbtn:hover{border-color:var(--cool);color:var(--cool);transform:none;box-shadow:none}
+
+  /* bubbles bg canvas for part2 */
+  #bubbles{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s}
+  body.bubble #bubbles{opacity:1}
+
+  /* ================= PART 3 — INVESTOR REPORT ================= */
+  .hero-report h1 .l2{background:linear-gradient(120deg,var(--cool),var(--bull) 60%,#a7f3d0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 24px var(--cool-glow))}
+  .eyebrow.inst{color:var(--bull)}.eyebrow.inst::before{background:var(--bull)}
+  .disclaimer{margin-top:30px;border:1px dashed var(--line);border-radius:12px;padding:14px 18px;font-size:13px;color:var(--ink-faint);max-width:none;background:rgba(255,255,255,.015)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+  @media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{background:linear-gradient(160deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center}
+  .kpi .k{font-family:'Rubik';font-weight:900;font-size:clamp(26px,4vw,38px);color:var(--cool);line-height:1}
+  .kpi .kl{font-size:12.5px;color:var(--ink-dim);margin-top:8px}
+  .kpi.alt .k{color:var(--bull)}
+
+  /* generic report data table */
+  .rtable{margin-top:30px;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14.5px}
+  .rtable .rt{display:grid;border-bottom:1px solid var(--line)}
+  .rtable .rt:last-child{border-bottom:none}
+  .rtable .rt>div{padding:13px 16px}
+  .rtable .rt.h>div{font-family:'Rubik';font-weight:700;font-size:12.5px;background:var(--panel);color:var(--ink)}
+  .rtable .rt .lbl{color:var(--ink);background:rgba(255,255,255,.02)}
+  .rtable .rt .lbl small{display:block;color:var(--ink-faint);font-weight:300;font-size:12px}
+  .rtable .num-c{font-family:'Space Mono';direction:ltr;text-align:left;color:#cfe9f2}
+  .rtable .rt.tot>div{background:rgba(52,224,255,.06);font-weight:700;color:var(--ink)}
+  .su{grid-template-columns:1.4fr 1fr 1fr}
+  .pl{grid-template-columns:1.6fr 1fr}
+  @media(max-width:620px){.su,.pl{grid-template-columns:1.3fr 1fr}.su .hide-sm{display:none}}
+
+  /* cost waterfall */
+  .waterfall{margin-top:30px;display:flex;flex-direction:column;gap:10px}
+  .wf{display:grid;grid-template-columns:170px 1fr 86px;align-items:center;gap:12px;font-size:14px}
+  @media(max-width:560px){.wf{grid-template-columns:110px 1fr 64px};.wf .wf-l{font-size:12.5px}}
+  .wf .wf-l{color:var(--ink-dim)}
+  .wf .wf-bar{height:26px;border-radius:6px;background:linear-gradient(90deg,var(--cool),var(--cool-2));width:0;transition:width 1.3s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 14px var(--cool-glow)}
+  .wf .wf-bar.b2{background:linear-gradient(90deg,var(--heat-2),var(--heat))}
+  .wf .wf-bar.b3{background:linear-gradient(90deg,#a78bfa,var(--iris))}
+  .wf .wf-bar.b4{background:linear-gradient(90deg,var(--bull),#1f9c5c)}
+  .wf .wf-bar.b5{background:linear-gradient(90deg,#94a3b8,#64748b)}
+  .wf .wf-v{font-family:'Space Mono';direction:ltr;text-align:left;color:var(--ink)}
+
+  /* interactive model */
+  .model{margin-top:36px;background:linear-gradient(160deg,var(--panel),var(--bg-2));border:1px solid var(--cool);border-radius:22px;padding:30px;box-shadow:0 0 40px rgba(52,224,255,.08)}
+  .model h3{color:var(--cool);display:flex;align-items:center;gap:10px}
+  .model .sub{font-size:14px;color:var(--ink-dim);margin:6px 0 24px}
+  .sliders{display:grid;grid-template-columns:1fr 1fr;gap:22px 30px}
+  @media(max-width:640px){.sliders{grid-template-columns:1fr}}
+  .sl label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink);margin-bottom:8px}
+  .sl label b{font-family:'Space Mono';direction:ltr;color:var(--cool)}
+  .sl input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:4px;background:#0a0d14;border:1px solid var(--line);outline:none}
+  .sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--cool);box-shadow:0 0 12px var(--cool-glow);cursor:pointer;border:3px solid #0a0d14}
+  .sl input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--cool);cursor:pointer;border:3px solid #0a0d14}
+  .results{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
+  @media(max-width:760px){.results{grid-template-columns:1fr 1fr}}
+  .res{text-align:center}
+  .res .rv{font-family:'Rubik';font-weight:900;font-size:clamp(24px,4vw,34px);line-height:1}
+  .res .rl{font-size:12px;color:var(--ink-dim);margin-top:7px}
+  .res.good .rv{color:var(--bull)} .res.warn .rv{color:var(--heat-2)} .res.bad .rv{color:var(--bear)} .res.neu .rv{color:var(--cool)}
+  .verdict-pill{margin-top:24px;text-align:center;font-family:'Rubik';font-weight:700;font-size:16px;padding:14px;border-radius:12px;transition:.4s}
+  .verdict-pill.go{background:rgba(61,220,132,.12);color:var(--bull);border:1px solid rgba(61,220,132,.4)}
+  .verdict-pill.mid{background:rgba(255,180,61,.12);color:var(--heat-2);border:1px solid rgba(255,180,61,.4)}
+  .verdict-pill.no{background:rgba(255,77,109,.12);color:var(--bear);border:1px solid rgba(255,77,109,.4)}
+
+  /* scenarios */
+  .scen{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+  @media(max-width:760px){.scen{grid-template-columns:1fr}}
+  .scol{border-radius:18px;padding:26px;border:1px solid var(--line);background:linear-gradient(160deg,var(--panel),var(--bg-2));position:relative}
+  .scol.down{border-color:rgba(255,77,109,.4)} .scol.base{border-color:rgba(52,224,255,.45)} .scol.up{border-color:rgba(61,220,132,.4)}
+  .scol .sh{font-family:'Rubik';font-weight:900;font-size:18px;margin-bottom:4px}
+  .scol.down .sh{color:var(--bear)} .scol.base .sh{color:var(--cool)} .scol.up .sh{color:var(--bull)}
+  .scol .ss{font-size:12.5px;color:var(--ink-dim);margin-bottom:16px;min-height:34px}
+  .scol .srow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
+  .scol .srow:last-child{border-bottom:none}
+  .scol .srow span:first-child{color:var(--ink-dim)}
+  .scol .srow span:last-child{font-family:'Space Mono';direction:ltr;color:var(--ink)}
+  .scol .big-irr{margin-top:14px;text-align:center;font-family:'Rubik';font-weight:900;font-size:30px}
+  .scol.down .big-irr{color:var(--bear)} .scol.base .big-irr{color:var(--cool)} .scol.up .big-irr{color:var(--bull)}
+  .scol .big-irr small{display:block;font-size:11px;color:var(--ink-faint);font-weight:400;margin-top:2px}
+
+  /* sensitivity bars */
+  .sens{margin-top:30px;display:flex;flex-direction:column;gap:14px}
+  .sens .sn{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:center;font-size:14px}
+  @media(max-width:560px){.sens .sn{grid-template-columns:130px 1fr}}
+  .sens .sn-l{color:var(--ink)} .sens .sn-l small{display:block;color:var(--ink-faint);font-size:12px}
+  .sens .sn-track{height:18px;background:#0a0d14;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden}
+  .sens .sn-fill{position:absolute;top:0;bottom:0;border-radius:10px}
+  .sens .sn-fill.hi{background:linear-gradient(90deg,var(--heat-2),var(--bear));right:50%;width:0;transition:width 1.1s ease}
+  .sens .sn-fill.lo{background:linear-gradient(90deg,var(--cool),var(--bull));left:50%;width:0;transition:width 1.1s ease}
+  .sens .sn-mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.25)}
+
+  /* risk register */
+  .rrisk{margin-top:30px;display:grid;gap:12px}
+  .rr{display:grid;grid-template-columns:1fr 90px 90px;gap:12px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  @media(max-width:620px){.rr{grid-template-columns:1fr 70px 70px}}
+  .rr .rr-t{color:var(--ink);font-size:14.5px} .rr .rr-t small{display:block;color:var(--ink-dim);font-size:12.5px;font-weight:300}
+  .rr .pill{text-align:center;font-family:'Space Mono';direction:ltr;font-size:11px;padding:5px 6px;border-radius:20px;font-weight:700}
+  .pill.hi{background:rgba(255,77,109,.15);color:var(--bear)} .pill.md{background:rgba(255,180,61,.15);color:var(--heat-2)} .pill.lo{background:rgba(61,220,132,.15);color:var(--bull)}
+  .rr-head{display:grid;grid-template-columns:1fr 90px 90px;gap:12px;padding:0 18px 6px;font-family:'Space Mono';direction:ltr;font-size:11px;color:var(--ink-faint)}
+  @media(max-width:620px){.rr-head{grid-template-columns:1fr 70px 70px}}
+
+  /* go/no-go */
+  .gng{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:34px}
+  @media(max-width:720px){.gng{grid-template-columns:1fr}}
+  .gng .col{border-radius:18px;padding:26px;border:1px solid var(--line);background:var(--panel)}
+  .gng .col.go{border-right:3px solid var(--bull)} .gng .col.no{border-right:3px solid var(--bear)}
+  .gng h3{font-size:18px} .gng .col.go h3{color:var(--bull)} .gng .col.no h3{color:var(--bear)}
+  .gng ul{list-style:none;margin-top:8px} .gng li{padding:9px 0;font-size:14.5px;color:var(--ink);display:flex;gap:9px;border-bottom:1px solid rgba(255,255,255,.05)}
+  .gng li:last-child{border-bottom:none} .gng li .m{flex-shrink:0;font-weight:800}
+  .gng .col.go li .m{color:var(--bull)} .gng .col.no li .m{color:var(--bear)}
+
+  .toast{position:fixed;bottom:30px;right:50%;transform:translate(50%,140%);background:var(--panel);border:1px solid var(--cool);border-radius:14px;padding:16px 24px;color:var(--ink);z-index:90;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,.8,.2,1);max-width:90vw;text-align:center}
+  .toast.show{transform:translate(50%,0)}
+
+  /* ================= MOBILE TUNING ================= */
+  @media(max-width:600px){
+    /* breathing room */
+    section{padding:84px 16px}
+    .hero{padding-top:96px;min-height:auto;padding-bottom:60px}
+    .hero h1{font-size:clamp(40px,13vw,68px)}
+    .hero-sub{font-size:17px;margin-top:22px}
+    h2{margin-bottom:18px}
+    .eyebrow{font-size:11px;letter-spacing:2px;margin-bottom:14px}
+    .eyebrow::before{width:24px}
+
+    /* topbar: keep brand, drop the long status to avoid collision */
+    .topbar{padding:11px 16px}
+    .brand{font-size:13.5px;gap:8px}
+    .status{display:none}
+
+    /* generous paddings down */
+    .card,.fcard,.sc,.scol,.youcard,.verdict,.meterwrap,.fcard{padding:22px}
+    .verdict{padding:30px 20px;border-radius:18px}
+    .quote{padding:28px 20px}
+    .model{padding:22px 16px;border-radius:18px}
+    .risk{padding:18px 18px}
+    .check{padding:15px 16px}
+    .youcard{gap:14px}
+
+    /* money-loop diagram: shrink nodes so they fit the circle */
+    .loopwrap{max-width:330px}
+    .loop .track{inset:6%}
+    .loop .center{inset:27%}
+    .node{width:64px;height:64px;margin:-32px;box-shadow:0 0 16px rgba(192,132,252,.2)}
+    .node b{font-size:12px} .node small{font-size:9px}
+    .node.n1{top:6%} .node.n2{top:76%;left:80%} .node.n3{top:76%;left:20%}
+    .loop .center .big{font-size:26px}
+
+    /* gap bars a touch tighter */
+    .gap{gap:12px} .gapbar{width:64px} .gapcol .v{font-size:20px}
+    .gapcol .lab{font-size:13px}
+
+    /* CTA buttons fit the screen */
+    .nextbtn{font-size:18px;padding:16px 24px;gap:10px;width:100%;justify-content:center}
+    .nextbtn .arrow{font-size:22px}
+    .backbtn{width:100%;justify-content:center}
+    .next{gap:14px}
+
+    /* KPIs / results: comfy 2-up */
+    .kpis,.results{gap:10px}
+    .kpi{padding:16px 12px} .kpi .k{font-size:26px} .kpi .kl{font-size:11.5px}
+    .res .rv{font-size:26px} .res .rl{font-size:11px}
+
+    /* scenario big number + tables */
+    .scol .big-irr{font-size:26px}
+    .rtable,.ctable{font-size:13.5px}
+    .rtable .rt>div{padding:11px 12px}
+    .crow>div{padding:13px 14px}
+
+    /* sliders */
+    .sliders{gap:18px} .model h3{font-size:18px}
+    .sl label{font-size:13px}
+
+    /* sensitivity + risk: shrink label column */
+    .sens .sn{grid-template-columns:108px 1fr;gap:10px;font-size:13px}
+    .sens .sn-l small{font-size:11px}
+    .rr,.rr-head{grid-template-columns:1fr 58px 58px;gap:8px}
+    .rr{padding:14px 14px} .rr .rr-t{font-size:13.5px} .rr .rr-t small{font-size:12px}
+    .rr .pill{font-size:10px;padding:4px 4px}
+
+    /* waterfall label fits */
+    .wf{grid-template-columns:96px 1fr 52px;gap:10px}
+    .wf .wf-l{font-size:12px} .wf .wf-v{font-size:13px}
+
+    /* server racks scale down to avoid overflow when wrapping */
+    .rack{width:46px;height:128px}
+
+    /* scrollcue closer */
+    .scrollcue{bottom:22px}
+  }
+
+  @media(max-width:380px){
+    .hero h1{font-size:38px}
+    .node{width:58px;height:58px;margin:-29px} .node b{font-size:11px}
+    .kpis{grid-template-columns:1fr 1fr}
+    .gapcol .v{font-size:17px}
+  }
+
+  /* avoid 100vh jump issues on mobile browsers */
+  @supports(height:100dvh){.hero{min-height:100dvh}}
+  @media(max-width:600px){@supports(height:100dvh){.hero{min-height:auto}}}
+</style>
+</head>
+<body>
+
+<div class="bg-layer bg-glow"></div>
+<div class="bg-layer bg-grid"></div>
+<canvas id="spark"></canvas>
+<canvas id="bubbles"></canvas>
+<div class="scan"></div>
+
+<div class="prog" id="prog"></div>
+<div class="topbar" id="topbar">
+  <div class="brand"><span class="dot"></span><span id="brandText">בהלת הברזלים</span></div>
+  <div class="status" id="statusText">PWR&nbsp;DEMAND&nbsp;<b>↑ 437%</b>&nbsp;//&nbsp;GRID&nbsp;<b>STRESSED</b></div>
+</div>
+
+<!-- ============ PART 1 ============ -->
+<div id="part1">
+
+<section class="hero">
+  <span class="eyebrow reveal">THE AI GOLD RUSH · 2026</span>
+  <h1 class="reveal d1">
+    <span class="l1">הזהב החדש</span>
+    <span class="l2">נמדד במגה־וואט</span>
+  </h1>
+  <p class="hero-sub reveal d2">שרת הוא לא קופסה משעממת — הוא <strong>פועל ייצור דיגיטלי</strong> רעב לחשמל. הבהלה הגדולה של התקופה היא המרוץ לבנות לו בית. זה הסיפור של חוות השרתים, בלי פילטרים.</p>
+  <div class="scrollcue"><span>SCROLL</span><span class="mouse"></span></div>
+</section>
+
+<section>
+  <span class="eyebrow reveal">01 — מה השתנה</span>
+  <h2 class="reveal d1">הפועל שהפך<br>למדען־על מטורף</h2>
+  <p class="lead reveal d2">פעם השרתים היו עצלנים. היום הם שורפים אנרגיה כמו מנוע סילון. כל ההבדל הזה הוא בעצם הסיפור כולו.</p>
+  <div class="vs">
+    <div class="card then reveal d2">
+      <div class="tag">// 2014 — IDLE</div><span class="ico">📂</span>
+      <h3>הפועל העצל</h3>
+      <p>שמר קבצי אקסל, שלח אימיילים, הציג אתרים. לא התאמץ, לא התחמם, הסתפק בטיפת חשמל.</p>
+    </div>
+    <div class="card now reveal d3">
+      <div class="tag">// 2026 — MAXED OUT</div><span class="ico">🧠</span>
+      <h3>מדען־העל</h3>
+      <p>פותר מיליארדי משוואות בשבריר שנייה כדי שמישהו יבקש מ־AI "תכתוב לי קוד". מייצר חום מטורף ורעב אינסופי לאנרגיה.</p>
+    </div>
+  </div>
+  <div class="meterwrap reveal d2">
+    <div class="meter-head"><span class="label">צריכת חשמל לעמדת שרתים (Rack)</span><span class="read mono" id="meterRead">0 kW</span></div>
+    <div class="bar"><div class="fill" id="meterFill"></div><div class="ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+    <div class="meter-foot mono"><span>2014: ~7 kW</span><span>2026: ~130 kW</span></div>
+  </div>
+  <div class="stats">
+    <div class="stat reveal d1"><div class="num" data-to="18" data-suf="×">0</div><div class="cap">קפיצה בצריכת החשמל לאותו שטח פיזי</div></div>
+    <div class="stat reveal d2"><div class="num" data-to="1" data-pre="≈" data-suf=" שניה">0</div><div class="cap">חצי שנייה של הפסקת חשמל = מיליונים מאבדים גישה</div></div>
+    <div class="stat reveal d3"><div class="num" data-to="15" data-suf=" שנה">0</div><div class="cap">אורך חוזי השכירות מול ענקיות הטכנולוגיה</div></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow reveal">02 — המבצר</span>
+  <h2 class="reveal d1">הדאטה סנטר:<br>מבצר תעשייתי היפראקטיבי</h2>
+  <p class="lead reveal d2">זה לא מחסן. יש לו תפקיד אחד: לייצר סביבת חיים מושלמת לצבא השרתים — כדי שיוכלו "לחשוב" בלי להישרף ובלי שייגמר להם החשמל.</p>
+  <div class="fortress reveal d2" id="fortress"></div>
+  <p class="reveal d3" style="text-align:center;margin:26px auto 0">שים מאה כאלה בחדר רגיל — תוך חמש דקות החשמל של כל הבניין קופץ, והשרתים נמסים. <strong>לכן הם צריכים מבצר.</strong></p>
+</section>
+
+<section>
+  <span class="eyebrow reveal">03 — מי הלקוח</span>
+  <h2 class="reveal d1">לא אנשים פרטיים.<br>ענקיות במרוץ חימוש.</h2>
+  <p class="lead reveal d2">הלקוחות הם ה־<strong>Hyperscalers</strong>. מי שיש לו יותר שרתים פעילים — ה־AI שלו חזק ומהיר יותר. הן לא מספיקות לבנות לבד, ומחפשות בנרות יזמים שיקימו את התשתית וישכירו להן אותה בחוזי עתק.</p>
+  <div class="logos">
+    <div class="chip reveal d1">Microsoft<span class="mono">AZURE</span></div>
+    <div class="chip reveal d1">Google<span class="mono">CLOUD</span></div>
+    <div class="chip reveal d2">Amazon<span class="mono">AWS</span></div>
+    <div class="chip reveal d2">Meta<span class="mono">FACEBOOK</span></div>
+    <div class="chip reveal d3">OpenAI<span class="mono">GPT</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow reveal" style="color:var(--heat)">04 — הקאץ' (האמת המלוכלכת)</span>
+  <h2 class="reveal d1">זה נשמע כמו<br>הדפסת כסף. אבל.</h2>
+  <div class="risks">
+    <div class="risk reveal d1"><div class="n">01</div><div><h3>מלכודת החשמל</h3><p>אתה צריך כמות חשמל שמעירה עיר שלמה (50–100 מגה־וואט). לא בכל מקום חברת החשמל יכולה לספק צינור אנרגיה כזה. פרויקטים רבים נתקעים פשוט כי אין מספיק חשמל ברשת.</p></div></div>
+    <div class="risk reveal d2"><div class="n">02</div><div><h3>מהפכת הקירור הנוזלי</h3><p>שבבי ה־Blackwell של אנבידיה כל כך חמים שמאווררים כבר לא עוזרים. חייבים להעביר צינורות מים קרים ישירות על השבבים. חווה שלא מתוכננת לכך — מיושנת עוד לפני שהושלמה.</p></div></div>
+    <div class="risk reveal d3"><div class="n">03</div><div><h3>עלויות הקמה מטורפות</h3><p>גנרטורים מפלצתיים ומערכות סוללות לכל תרחיש. אם יש הפסקה לחצי שנייה — מיליונים מאבדים גישה. הגיבוי הוא מה שמייקר את כל המבנה.</p></div></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow reveal">05 — צ'ק־ליסט להצלחה</span>
+  <h2 class="reveal d1">מה צריך כדי<br>שזה יקרה?</h2>
+  <div class="checks">
+    <div class="check reveal d1"><div class="box">✓</div><span>לוקיישן עם "שאלטר" מפלצתי<small>קרקע עם אישור מוכח מחברת החשמל לקבלת הספק אדיר</small></span></div>
+    <div class="check reveal d2"><div class="box">✓</div><span>נגישות לסיבים אופטיים<small>חיבור לאוטוסטרדות המידע — סיבים תת־קרקעיים מהירים</small></span></div>
+    <div class="check reveal d3"><div class="box">✓</div><span>אנרגיה ירוקה<small>סולארי, רוח או נקייה אחרת — הלקוחות מחויבים לאיפוס פליטות ויחתמו מיד</small></span></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow reveal">06 — מה קורה בשטח</span>
+  <h2 class="reveal d1">הטירוף הגיע<br>לשיאים חדשים</h2>
+  <div class="field">
+    <div class="fcard nuke reveal d1"><div class="orbit"></div><span class="ico">⚛️</span><h3>האופציה הגרעינית</h3><p>חברות הטכנולוגיה כל כך נואשות לחשמל יציב ונקי שהן חותמות על חוזים לאספקת חשמל ישירות מתחנות כוח גרעיניות בארה"ב ובאירופה.</p></div>
+    <div class="fcard reveal d2"><span class="ico">🌍</span><h3>מחסור עולמי בשטח</h3><p>באירלנד, גרמניה וחלקים מארה"ב (וירג'יניה), ממשלות התחילו להגביל הקמת דאטה סנטרים — הם "שותים" יותר מדי מחשמל המדינה. כל אישור קיים הופך לזהב טהור.</p></div>
+  </div>
+</section>
+
+<section class="bottomline">
+  <span class="eyebrow reveal" style="left:50%">השורה התחתונה</span>
+  <h2 class="reveal d1">להחלטה שלכם</h2>
+  <div class="verdict reveal d2">
+    <p style="margin:0 auto 16px"><strong class="go">אם יש לכם גישה לקרקע עם אישורי חשמל מסיביים</strong> או יכולת להשיג קשרים מול חברות אנרגיה — שווה לרוץ בכל הכוח. הביקוש רק ימשיך לעלות.</p>
+    <p style="margin:0 auto"><strong class="stop">אם אין הבטחה לחשמל בהיקף כזה</strong> — חבל על הזמן והכסף. הפרויקט פשוט לא יקום.</p>
+  </div>
+  <div class="next reveal d3">
+    <button class="nextbtn" id="toBubble"><span class="arrow">←</span>אבל רגע — האם זו בועה?</button>
+    <span class="nexthint">PART 02 // THE BUBBLE</span>
+  </div>
+</section>
+
+<footer>SYSTEM&nbsp;//&nbsp;PART 01&nbsp;//&nbsp;STATUS: ONLINE</footer>
+</div>
+
+<!-- ============ PART 2 — THE BUBBLE ============ -->
+<div id="part2">
+
+<section class="hero hero-bubble">
+  <span class="eyebrow warn reveal">PART 02 · THE QUESTION EVERYONE ASKS</span>
+  <h1 class="reveal d1">
+    <span class="l1">אבל רגע —</span>
+    <span class="l2">האם זו בועה?</span>
+  </h1>
+  <p class="hero-sub reveal d2">כל מי ששוקל להיכנס לתחום שואל את זה. התשובה הקצרה: <strong>כנראה כן — אבל לא הבועה שאתה חושב.</strong> בוא נפרק את זה לפי הנתונים, נכון לתחילת 2026.</p>
+  <div class="scrollcue"><span>SCROLL</span><span class="mouse"></span></div>
+</section>
+
+<section>
+  <span class="eyebrow warn reveal">01 — הפער</span>
+  <h2 class="reveal d1">שורפים הרבה.<br>מרוויחים מעט.</h2>
+  <p class="lead reveal d2">הלב של הטיעון "בועה" הוא פער אחד פשוט: כמה כסף נשרף על AI מול כמה כסף הוא באמת מכניס.</p>
+  <div class="gap reveal d2">
+    <div class="gapcol spend"><div class="v">$400 מיליארד</div><div class="gapbar big" id="gapBig"></div><div class="lab">הוצאה שנתית של תעשיית ה־AI</div></div>
+    <div class="gapcol rev"><div class="v">$50–60 מיליארד</div><div class="gapbar small" id="gapSmall"></div><div class="lab">ההכנסות השנתיות בפועל</div></div>
+  </div>
+  <p class="gapnote reveal d3">פער של פי 7 בערך. OpenAI לבדה צפויה להפסיד כ־<strong>14 מיליארד דולר ב־2026</strong> ולא צופה רווח לפני 2030. השאלה הגדולה: מתי (ואם) ההכנסות יסגרו את הפער.</p>
+</section>
+
+<section>
+  <span class="eyebrow warn reveal">02 — קרוסלת הכסף</span>
+  <h2 class="reveal d1">המעגל ששווה<br>טריליון דולר</h2>
+  <p class="lead reveal d2">הסימן הכי מטריד: הכסף מסתובב בלולאה סגורה בין אותן חברות. אנבידיה משקיעה ב־OpenAI → OpenAI קונה שבבים מאנבידיה → ההכנסות חוזרות לאנבידיה.</p>
+  <div class="loopwrap reveal d2">
+    <div class="loop" id="loop">
+      <div class="track"></div>
+      <div class="center"><span class="big">$1T</span><span class="sm">התחייבויות OpenAI · 2025</span></div>
+      <div class="node n1"><b>Nvidia</b><small>CHIPS</small></div>
+      <div class="node n2"><b>Oracle</b><small>CLOUD</small></div>
+      <div class="node n3"><b>OpenAI</b><small>DEMAND</small></div>
+    </div>
+  </div>
+  <p class="loop-legend reveal d3">אנבידיה התחייבה להשקיע עד <b>100 מיליארד דולר</b> ב־OpenAI; אורקל חתמה על חוזה ענן ל־5 שנים בכ־<b>300 מיליארד דולר</b>. מבקרים משווים זאת ל"מימון ספקים" שאפיין את בועת הדוט־קום (נורטל, לוסנט) — כשהכסף זרם במעגל וניפח הכנסות מדומות.</p>
+</section>
+
+<section>
+  <span class="eyebrow warn reveal">03 — הטריק החשבונאי</span>
+  <h2 class="reveal d1">פחת על נייר,<br>רווח באוויר</h2>
+  <p class="lead reveal d2">מייקל בורי (מ"המכירה בחסר הגדולה") הצביע על נקודה טכנית עם השלכות ענק: השבבים מתבלים תוך 2–3 שנים, אבל החברות "פורסות" אותם בספרים על פני 5–6 שנים.</p>
+  <div class="stats reveal d2">
+    <div class="stat"><div class="num" data-to="176" data-pre="$" data-suf="B">0</div><div class="cap">הערכת חסר של פחת בין 2026–2028, לפי בורי</div></div>
+    <div class="stat"><div class="num" data-to="20" data-pre="+" data-suf="%">0</div><div class="cap">ניפוח אפשרי של הרווח המדווח כתוצאה מכך</div></div>
+    <div class="stat"><div class="num" data-to="1" data-pre="~$" data-suf="T">0</div><div class="cap">תוספת לפחת אם מקצרים חיי שבב מ־5 ל־3 שנים (גולדמן זאקס)</div></div>
+  </div>
+  <p class="reveal d3" style="margin-top:24px">בקיצור: אם משך החיים האמיתי של השבבים קצר ממה שמניחים — הרווחים של ענקיות הטק נמוכים בהרבה ממה שנראה, ובשלב מסוים יגיע "מחיקת ערך" כואבת.</p>
+</section>
+
+<section>
+  <span class="eyebrow reveal" style="color:var(--bull)">04 — אבל יש צד שני</span>
+  <h2 class="reveal d1">בועה? תלוי<br>את מי שואלים.</h2>
+  <p class="lead reveal d2">מול הדובים (אלה שצופים נפילה) עומדים השוורים (אלה שטוענים שהפעם זה אמיתי). הנה שני הצדדים, אחד מול השני.</p>
+  <div class="score">
+    <div class="sc bear reveal d2">
+      <div class="schead"><span class="e">🐻</span><h3>זו בועה</h3></div>
+      <ul>
+        <li><span class="m">✕</span><span>הוצאות עצומות מול הכנסות זעירות<small>פער של פי 7; רוב העסקים עוד לא רואים תשואה אמיתית מ־AI</small></span></li>
+        <li><span class="m">✕</span><span>מימון מעגלי בין אותן חברות<small>הכסף מסתובב בלולאה ויוצר אשליה של צמיחה</small></span></li>
+        <li><span class="m">✕</span><span>חוב, חוב, ועוד חוב<small>חלק גדול מהבנייה ממומן בחוב — לא במזומן כמו שטוענים</small></span></li>
+        <li><span class="m">✕</span><span>מכפילים מתוחים וריכוזיות קיצונית<small>קומץ מניות נושא את כל השוק, מעל רמות שנת 2000</small></span></li>
+      </ul>
+    </div>
+    <div class="sc bull reveal d3">
+      <div class="schead"><span class="e">🐂</span><h3>זו לא בועה</h3></div>
+      <ul>
+        <li><span class="m">✓</span><span>הכנסות אמיתיות, לא הבטחות<small>OpenAI ואנתרופיק עם הכנסות שנתיות של עשרות מיליארדים — לא Pets.com</small></span></li>
+        <li><span class="m">✓</span><span>החברות רווחיות מאוד<small>מיקרוסופט, גוגל, אמזון, מטא משקיעות מתזרים מזומנים — לא סטארטאפים מהמרים</small></span></li>
+        <li><span class="m">✓</span><span>הצמיחה מגיעה מרווחים<small>בדוט־קום רוב התשואה הגיעה מניפוח מכפילים; היום מצמיחת רווחים אמיתית</small></span></li>
+        <li><span class="m">✓</span><span>ביקוש שעולה על ההיצע<small>מעל 90% מקיבולת הדאטה סנטרים החדשה מוזמנת עוד לפני שמתחילים לבנות</small></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow warn reveal">05 — דוט־קום מול היום</span>
+  <h2 class="reveal d1">"הפעם זה<br>שונה"?</h2>
+  <p class="lead reveal d2">ההשוואה הכי שכיחה היא לבועת האינטרנט של שנת 2000. בכמה מובנים — היא פשוט לא מחזיקה.</p>
+  <div class="ctable reveal d2">
+    <div class="crow head"><div>פרמטר</div><div class="c2000">בועת הדוט־קום · 2000</div><div class="c2026">בהלת ה־AI · 2026</div></div>
+    <div class="crow"><div class="rh">מי מוביל</div><div class="c2000">סטארטאפים בלי רווח (Pets.com)</div><div class="c2026">ענקיות הרווחיות בעולם</div></div>
+    <div class="crow"><div class="rh">הכנסות</div><div class="c2000">כמעט אפס, רק הבטחות</div><div class="c2026">עשרות מיליארדים, צומחות מהר</div></div>
+    <div class="crow"><div class="rh">ניצולת התשתית</div><div class="c2000">סיבים אופטיים בניצול &lt;3%</div><div class="c2026">90%+ מהקיבולת מוזמנת מראש</div></div>
+    <div class="crow"><div class="rh">מקור התשואה</div><div class="c2000">בעיקר ניפוח מכפילים</div><div class="c2026">בעיקר צמיחת רווחים</div></div>
+    <div class="crow"><div class="rh">הסיכון העיקרי</div><div class="c2000">חברות בלי מודל עסקי</div><div class="c2026">חוב, מימון מעגלי, פחת</div></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow reveal" style="color:var(--iris)">06 — הניסוח שמיישב את הכל</span>
+  <h2 class="reveal d1">"בועה<br>תעשייתית"</h2>
+  <div class="quote reveal d2">
+    <div class="mark">”</div>
+    <p>השקעות יתבזבזו וחברות ייפלו — אבל בסוף החברה כולה תירש תשתית עוצמתית שתשנה את העולם.</p>
+    <div class="who">— ג'ף בזוס, על "בועה תעשייתית" (בניסוח חופשי)</div>
+  </div>
+  <p class="reveal d3" style="margin-top:26px">זה ההבדל מבועה ספקולטיבית טהורה: גם אם המשקיעים ייכוו, ה<strong>ברזלים והדאטה סנטרים יישארו</strong> — כמו מסילות הברזל והסיבים האופטיים ששרדו את הבועות שלהם. סאם אלטמן עצמו הודה שחלק מהמשקיעים צפויים להפסיד הרבה כסף. הצפי הרווח בשוק: <strong>תיקון של 20–30%</strong> במניות ה־AI, ככל הנראה בהדרגה ב־2026–2027, ולא קריסה בן־לילה.</p>
+</section>
+
+<section>
+  <span class="eyebrow reveal" style="color:var(--bull)">07 — מה זה אומר עליך</span>
+  <h2 class="reveal d1">אז להיכנס<br>או לברוח?</h2>
+  <p class="lead reveal d2">הנקודה החשובה ליזם דאטה סנטר: בועה במניות ה־AI היא לא בהכרח בועה בתשתית הפיזית. מה שקובע אם אתה מוגן — זה <strong>החוזה שלך</strong>.</p>
+  <div class="you">
+    <div class="youcard safe reveal d2"><span class="e">🛡️</span><div><h3>מוגן יחסית</h3><p>חוזה שכירות חתום ל־10–15 שנה מול לקוח חזק (Hyperscaler). גם אם השוק יתקן, הוא מחויב חוזית לשלם. זו בדיוק הסיבה שיותר מ־90% מהקיבולת מוזמנת מראש.</p></div></div>
+    <div class="youcard danger reveal d3"><span class="e">⚠️</span><div><h3>חשוף לסיכון</h3><p>בנייה ספקולטיבית בלי דייר חתום; הישענות על סטארטאפ AI יחיד (לא ענקית) כדייר; או מינוף כבד בחוב על סמך הנחה ש"הביקוש רק יעלה". אם המוזיקה תיפסק — תישאר עם נכס "תקוע".</p></div></div>
+    <div class="youcard danger reveal d4"><span class="e">💸</span><div><h3>זהירות בתמחור</h3><p>מחירי המחשוב היום מסובסדים על ידי כל קרוסלת הכסף. אל תבנה מודל כלכלי שמניח שהם יישארו זולים לנצח — הם עשויים להתנרמל כלפי מעלה.</p></div></div>
+  </div>
+</section>
+
+<section class="bottomline">
+  <span class="eyebrow reveal" style="left:50%">השורה התחתונה</span>
+  <h2 class="reveal d1">המסקנה</h2>
+  <div class="verdict b reveal d2">
+    <p style="margin:0 auto 16px">כן, יש כאן מאפיינים קלאסיים של בועה — והיא כנראה תתקן. <strong style="color:var(--iris)">אבל התשתית הפיזית תשרוד גם תיקון</strong>, כי הביקוש הבסיסי אמיתי והקיבולת מוזמנת מראש.</p>
+    <p style="margin:0 auto"><strong style="color:var(--bull)">עם דייר חתום וחשמל מובטח — אתה רוכב על הגל בבטחה.</strong> בלי שניהם — אתה מהמר על התזמון, וזה בדיוק המקום שבו בועות שורפות אנשים.</p>
+  </div>
+  <div class="next reveal d3">
+    <button class="nextbtn" id="toReport" style="background:linear-gradient(110deg,var(--cool),var(--bull) 70%)"><span class="arrow">←</span>עכשיו תראה לי את המספרים</button>
+    <span class="nexthint">PART 03 // THE INVESTOR REPORT</span>
+    <button class="backbtn" id="toStory" style="margin-top:6px"><span>→</span> חזרה לסיפור התשתית</button>
+  </div>
+</section>
+
+<footer>SYSTEM&nbsp;//&nbsp;PART 02&nbsp;//&nbsp;DATA AS OF EARLY 2026</footer>
+</div>
+
+<!-- ============ PART 3 — INVESTOR REPORT ============ -->
+<div id="part3">
+
+<section class="hero hero-report">
+  <span class="eyebrow inst reveal">PART 03 · INVESTMENT MEMORANDUM</span>
+  <h1 class="reveal d1">
+    <span class="l1">עכשיו</span>
+    <span class="l2">למספרים.</span>
+  </h1>
+  <p class="hero-sub reveal d2">דוח כלכלי על פרויקט דאטה סנטר לדוגמה — <strong>קמפוס AI של 100MW</strong>. עלויות מול הכנסות, תרחישים, ומודל שתוכל לשחק איתו בעצמך. הנתונים מבוססים על שוק תחילת 2026 (JLL, CBRE, Cushman & Wakefield).</p>
+  <div class="kpis reveal d3">
+    <div class="kpi"><div class="k" id="kpiYoc">—</div><div class="kl">תשואה על העלות (Yield on Cost)</div></div>
+    <div class="kpi alt"><div class="k" id="kpiIrr">—</div><div class="kl">IRR ממונף · תרחיש בסיס</div></div>
+    <div class="kpi"><div class="k" id="kpiEm">—</div><div class="kl">מכפיל הון (Equity Multiple)</div></div>
+    <div class="kpi alt"><div class="k" id="kpiMargin">—</div><div class="kl">מרווח יזמי (Dev Margin)</div></div>
+  </div>
+  <p class="disclaimer reveal d4">⚠️ מודל להמחשה בלבד, לא ייעוץ השקעות. מספרים מייצגים הנחות שוק טיפוסיות ומפושטות; אינם כוללים מסים, ריבית בנייה מהוונת, עמלות מימון ועלויות החכרה, ומניחים דייר בדירוג השקעה. תוצאות בפועל ישתנו מהותית.</p>
+  <div class="scrollcue"><span>SCROLL</span><span class="mouse"></span></div>
+</section>
+
+<!-- A: MARKET -->
+<section>
+  <span class="eyebrow inst reveal">A — גודל ההזדמנות</span>
+  <h2 class="reveal d1">הביקוש אמיתי.<br>וההיצע נחנק.</h2>
+  <p class="lead reveal d2">לפני שנכנסים למספרי הפרויקט — למה בכלל יש כאן עסקה. שלושת המספרים שמגדירים את השוק נכון לתחילת 2026:</p>
+  <div class="kpis reveal d2">
+    <div class="kpi"><div class="k">~100GW</div><div class="kl">קיבולת חדשה צפויה 2026–2030; הכפלת השוק (JLL)</div></div>
+    <div class="kpi alt"><div class="k">1.4%</div><div class="kl">שיעור התפוסה הפנוי — שפל היסטורי בשווקים מרכזיים</div></div>
+    <div class="kpi"><div class="k">90%+</div><div class="kl">מהקיבולת מוחכרת מראש עוד לפני שמתחילים לבנות</div></div>
+  </div>
+  <p class="reveal d3" style="margin-top:26px">כוח התמחור ברור: דמי שכירות סיטונאיים זינקו מ־<strong>~120$ לקילוואט/חודש</strong> (2021) ל־<strong>~195$ ומעלה</strong> (2026), ובאשבורן (וירג'יניה) נשברה תקרת ה־215$. במקביל, ההתחייבויות העצומות של OpenAI (כ־$1 טריליון), אורקל ($300 מיליארד) ואנבידיה ($100 מיליארד) הן גם הוכחת הביקוש <strong>וגם</strong> סיכון המימון המעגלי שראינו בחלק הקודם. המשקיע שמבדיל בין השניים — מנצח.</p>
+</section>
+
+<!-- B: UNIT ECONOMICS -->
+<section>
+  <span class="eyebrow inst reveal">B — כלכלת היחידה</span>
+  <h2 class="reveal d1">כמה עולה<br>"מבצר" של 1MW?</h2>
+  <p class="lead reveal d2">עלות הקמה של חווה AI מוכנה לקירור נוזלי: כ־<strong>12 מיליון דולר למגה־וואט</strong> (מעטפת, תשתית חשמל וקירור — לא כולל השרתים עצמם, שהם של הדייר). ככה מתחלק התקציב:</p>
+  <div class="waterfall reveal d2" id="waterfall">
+    <div class="wf"><span class="wf-l">חשמל ותשתית מתח</span><span class="wf-bar" data-w="100"></span><span class="wf-v">42%</span></div>
+    <div class="wf"><span class="wf-l">קירור (נוזלי)</span><span class="wf-bar b2" data-w="40"></span><span class="wf-v">17%</span></div>
+    <div class="wf"><span class="wf-l">מעטפת ומבנה</span><span class="wf-bar b3" data-w="38"></span><span class="wf-v">16%</span></div>
+    <div class="wf"><span class="wf-l">קרקע + חיבור לרשת</span><span class="wf-bar b4" data-w="28"></span><span class="wf-v">12%</span></div>
+    <div class="wf"><span class="wf-l">תכנון, גיבוי ובלת"מ</span><span class="wf-bar b5" data-w="31"></span><span class="wf-v">13%</span></div>
+  </div>
+  <p class="reveal d3" style="margin-top:24px">ההכנסה מנגד: דמי שכירות בסיס של <strong>~165$ לקילוואט/חודש</strong> (תעריף לעסקת ענק, החשמל מגולגל לדייר ב־+E), בחוזה NNN ל־15 שנה עם הצמדה שנתית של 3%. זה כ־<strong>1.98 מיליון דולר הכנסה ברוטו לשנה לכל מגה־וואט.</strong></p>
+</section>
+
+<!-- C: THE DEAL -->
+<section>
+  <span class="eyebrow inst reveal">C — העסקה לדוגמה</span>
+  <h2 class="reveal d1">קמפוס 100MW<br>על השולחן</h2>
+  <p class="lead reveal d2">נצרף את הכל לפרו־פורמה אחת: מקורות ושימושים, ואז דוח רווח מייצב (בתפוסה מלאה).</p>
+
+  <h3 class="reveal d2" style="margin-top:36px;color:var(--cool)">מקורות ושימושים</h3>
+  <div class="rtable reveal d2">
+    <div class="rt h su"><div>פריט</div><div class="num-c">סכום</div><div class="num-c hide-sm">% מהעלות</div></div>
+    <div class="rt su"><div class="lbl">עלות הקמה כוללת<small>100MW × $12M/MW</small></div><div class="num-c">$1,200M</div><div class="num-c hide-sm">100%</div></div>
+    <div class="rt su"><div class="lbl">— מזה: חוב (60% LTC)<small>ריבית ~7%</small></div><div class="num-c">$720M</div><div class="num-c hide-sm">60%</div></div>
+    <div class="rt su"><div class="lbl">— מזה: הון עצמי (40%)</div><div class="num-c">$480M</div><div class="num-c hide-sm">40%</div></div>
+  </div>
+
+  <h3 class="reveal d2" style="margin-top:34px;color:var(--cool)">דוח רווח מייצב (שנתי)</h3>
+  <div class="rtable reveal d2">
+    <div class="rt h pl"><div>שורה</div><div class="num-c">$ לשנה</div></div>
+    <div class="rt pl"><div class="lbl">דמי שכירות ברוטו<small>$165/kW/חודש · 100MW</small></div><div class="num-c">$198.0M</div></div>
+    <div class="rt pl"><div class="lbl">בניכוי הוצאות תפעול (35%)<small>אחזקה, ביטוח, ארנונה, ניהול · חשמל מגולגל לדייר</small></div><div class="num-c">($69.3M)</div></div>
+    <div class="rt pl tot"><div class="lbl">NOI (רווח תפעולי נקי)</div><div class="num-c" id="plNoi">—</div></div>
+    <div class="rt pl"><div class="lbl">בניכוי שירות החוב<small>ריבית 7% על $720M</small></div><div class="num-c">($50.4M)</div></div>
+    <div class="rt pl tot"><div class="lbl">תזרים להון העצמי</div><div class="num-c" id="plCf">—</div></div>
+  </div>
+
+  <div class="kpis reveal d3" style="margin-top:28px">
+    <div class="kpi"><div class="k" id="dYoc">—</div><div class="kl">תשואה על העלות</div></div>
+    <div class="kpi alt"><div class="k" id="dCoc">—</div><div class="kl">תשואה שוטפת להון (Cash-on-Cash)</div></div>
+    <div class="kpi"><div class="k" id="dValue">—</div><div class="kl">שווי ביציאה (Cap 6.5%)</div></div>
+    <div class="kpi alt"><div class="k" id="dProfit">—</div><div class="kl">רווח יזמי על העסקה</div></div>
+  </div>
+</section>
+
+<!-- D: INTERACTIVE MODEL -->
+<section>
+  <span class="eyebrow inst reveal">D — המודל שלך</span>
+  <h2 class="reveal d1">תזיז. תראה.<br>תחליט.</h2>
+  <p class="lead reveal d2">אל תסמוך על ההנחות שלי. הזז את הפרמטרים וראה איך התשואה, מכפיל ההון וה־IRR מגיבים בזמן אמת.</p>
+  <div class="model reveal d2">
+    <h3>⚙️ מחשבון תשואה אינטראקטיבי</h3>
+    <div class="sub">כל הפרמטרים ניתנים לעריכה. התוצאות מתעדכנות מיד.</div>
+    <div class="sliders">
+      <div class="sl"><label>גודל הקמפוס <b><span id="mMwV">100</span> MW</b></label><input type="range" id="mMw" min="10" max="300" step="10" value="100"></div>
+      <div class="sl"><label>עלות בנייה <b>$<span id="mCostV">12.0</span>M/MW</b></label><input type="range" id="mCost" min="8" max="20" step="0.5" value="12"></div>
+      <div class="sl"><label>דמי שכירות <b>$<span id="mRateV">165</span>/kW/חו'</b></label><input type="range" id="mRate" min="90" max="230" step="5" value="165"></div>
+      <div class="sl"><label>Cap Rate ביציאה <b><span id="mCapV">6.5</span>%</b></label><input type="range" id="mCap" min="5" max="9" step="0.25" value="6.5"></div>
+      <div class="sl"><label>מינוף (LTC) <b><span id="mLtvV">60</span>%</b></label><input type="range" id="mLtv" min="0" max="75" step="5" value="60"></div>
+      <div class="sl"><label>ריבית החוב <b><span id="mIntV">7.0</span>%</b></label><input type="range" id="mInt" min="5" max="10" step="0.25" value="7"></div>
+    </div>
+    <div class="results">
+      <div class="res neu"><div class="rv" id="rYoc">—</div><div class="rl">תשואה על העלות</div></div>
+      <div class="res neu"><div class="rv" id="rMargin">—</div><div class="rl">מרווח יזמי</div></div>
+      <div class="res neu"><div class="rv" id="rEm">—</div><div class="rl">מכפיל הון</div></div>
+      <div class="res neu"><div class="rv" id="rIrr">—</div><div class="rl">IRR ממונף (אחזקה 4 ש')</div></div>
+    </div>
+    <div class="verdict-pill mid" id="rVerdict">—</div>
+  </div>
+</section>
+
+<!-- E: SCENARIOS -->
+<section>
+  <span class="eyebrow inst reveal">E — שלושה עתידים</span>
+  <h2 class="reveal d1">דובי · בסיס · שורי</h2>
+  <p class="lead reveal d2">אותו פרויקט, שלושה עולמות. ההבדל מגיע בעיקר מדמי השכירות, ה־Cap Rate ביציאה ועלות הבנייה — בדיוק הפרמטרים שבועה משנה.</p>
+  <div class="scen reveal d2">
+    <div class="scol down">
+      <div class="sh">🐻 דובי</div>
+      <div class="ss">הבועה מתקנת, ביקוש מתקרר, עלויות חורגות, Cap Rate מתרחב.</div>
+      <div class="srow"><span>דמי שכירות</span><span>$130/kW</span></div>
+      <div class="srow"><span>עלות בנייה</span><span>$13.5M/MW</span></div>
+      <div class="srow"><span>Cap ביציאה</span><span>8.0%</span></div>
+      <div class="srow"><span>תשואה על עלות</span><span id="scDownYoc">—</span></div>
+      <div class="srow"><span>מכפיל הון</span><span id="scDownEm">—</span></div>
+      <div class="big-irr" id="scDownIrr">—<small>IRR ממונף</small></div>
+    </div>
+    <div class="scol base">
+      <div class="sh">⚖️ בסיס</div>
+      <div class="ss">המשך מגמת השוק הנוכחית: ביקוש חזק, היצע מוגבל.</div>
+      <div class="srow"><span>דמי שכירות</span><span>$165/kW</span></div>
+      <div class="srow"><span>עלות בנייה</span><span>$12.0M/MW</span></div>
+      <div class="srow"><span>Cap ביציאה</span><span>6.5%</span></div>
+      <div class="srow"><span>תשואה על עלות</span><span id="scBaseYoc">—</span></div>
+      <div class="srow"><span>מכפיל הון</span><span id="scBaseEm">—</span></div>
+      <div class="big-irr" id="scBaseIrr">—<small>IRR ממונף</small></div>
+    </div>
+    <div class="scol up">
+      <div class="sh">🐂 שורי</div>
+      <div class="ss">מחסור חשמל נמשך, כוח תמחור מלא, עלויות בשליטה.</div>
+      <div class="srow"><span>דמי שכירות</span><span>$200/kW</span></div>
+      <div class="srow"><span>עלות בנייה</span><span>$11.0M/MW</span></div>
+      <div class="srow"><span>Cap ביציאה</span><span>6.0%</span></div>
+      <div class="srow"><span>תשואה על עלות</span><span id="scUpYoc">—</span></div>
+      <div class="srow"><span>מכפיל הון</span><span id="scUpEm">—</span></div>
+      <div class="big-irr" id="scUpIrr">—<small>IRR ממונף</small></div>
+    </div>
+  </div>
+  <p class="reveal d3" style="margin-top:24px">המסר: <strong>במינוף של 60%, התרחיש הדובי לא רק "מרוויח פחות" — הוא שורף הון.</strong> כשהשווי יורד מתחת לעלות, ההון העצמי סופג את ההפרש ראשון. זו בדיוק הסכנה של בנייה ספקולטיבית בלי דייר חתום.</p>
+</section>
+
+<!-- F: SENSITIVITY -->
+<section>
+  <span class="eyebrow inst reveal">F — מה באמת מזיז את המחט</span>
+  <h2 class="reveal d1">לא כל סיכון<br>נולד שווה</h2>
+  <p class="lead reveal d2">השפעת כל פרמטר על ה־IRR בתרחיש הבסיס, בנפרד. ככל שהסרגל ארוך יותר — כך הפרמטר קריטי יותר. (שמאל = מטה, ימין = מעלה)</p>
+  <div class="sens reveal d2" id="sensBox"></div>
+</section>
+
+<!-- G: RISK REGISTER -->
+<section>
+  <span class="eyebrow inst reveal" style="color:var(--heat)">G — מרשם סיכונים</span>
+  <h2 class="reveal d1">איפה זה<br>יכול להישבר</h2>
+  <div class="rr-head reveal d1"><div>סיכון</div><div>הסתברות</div><div>השפעה</div></div>
+  <div class="rrisk">
+    <div class="rr reveal d1"><div class="rr-t">עיכוב בחיבור חשמל (Time-to-Power)<small>הסיכון מספר 1 — דוחה את כל עקומת ההכנסות בזמן שהחוב כבר רץ</small></div><div class="pill hi">גבוהה</div><div class="pill hi">גבוהה</div></div>
+    <div class="rr reveal d1"><div class="rr-t">איכות אשראי הדייר<small>ענקית = הכנסה דמוית אג"ח. ניאו־קלאוד/סטארטאפ AI = סיכון חיתום גבוה (CBRE)</small></div><div class="pill md">בינונית</div><div class="pill hi">גבוהה</div></div>
+    <div class="rr reveal d2"><div class="rr-t">הרחבת Cap Rate / תיקון בועה<small>אם השוק מתקרר, השווי ביציאה צונח — גם אם ה־NOI יציב</small></div><div class="pill md">בינונית</div><div class="pill hi">גבוהה</div></div>
+    <div class="rr reveal d2"><div class="rr-t">חריגת עלויות ושרשרת אספקה<small>ציוד חשמל ומתח עם זמני אספקה ארוכים; חריגה אוכלת את המרווח</small></div><div class="pill md">בינונית</div><div class="pill md">בינונית</div></div>
+    <div class="rr reveal d3"><div class="rr-t">התיישנות טכנולוגית<small>קצב הפחת של השבבים והצורך בקירור מתקדם — חווה ישנה מתיישנת מהר</small></div><div class="pill md">בינונית</div><div class="pill md">בינונית</div></div>
+    <div class="rr reveal d3"><div class="rr-t">ריבית ומימון מחדש<small>חוב לטווח קצר שצריך למחזר לתוך סביבת ריבית גבוהה</small></div><div class="pill md">בינונית</div><div class="pill md">בינונית</div></div>
+    <div class="rr reveal d4"><div class="rr-t">רגולציה והגבלות מקומיות<small>אירלנד, גרמניה, וירג'יניה — ממשלות מגבילות הקמה בגלל עומס על הרשת</small></div><div class="pill md">בינונית</div><div class="pill md">בינונית</div></div>
+  </div>
+</section>
+
+<!-- H: GO / NO-GO -->
+<section>
+  <span class="eyebrow inst reveal">H — מסגרת ההחלטה</span>
+  <h2 class="reveal d1">ללכת על זה?<br>הצ'ק־ליסט</h2>
+  <div class="gng">
+    <div class="col go reveal d1">
+      <h3>✅ סמן ירוק — רוץ</h3>
+      <ul>
+        <li><span class="m">✓</span>חשמל מובטח בחוזה או אישור מחייב מחברת החשמל</li>
+        <li><span class="m">✓</span>דייר בדירוג השקעה עם חוזה NNN ל־10–15 שנה, חתום מראש</li>
+        <li><span class="m">✓</span>קרקע עם נגישות לסיבים אופטיים</li>
+        <li><span class="m">✓</span>מינוף מתון (≤60%) ותכנון מוכן לקירור נוזלי</li>
+        <li><span class="m">✓</span>כרית הון לעמוד בעיכובים של 12–24 חודשים</li>
+      </ul>
+    </div>
+    <div class="col no reveal d2">
+      <h3>🛑 סמן אדום — עצור</h3>
+      <ul>
+        <li><span class="m">✕</span>אין הבטחת חשמל — "נסתדר בהמשך"</li>
+        <li><span class="m">✕</span>בנייה ספקולטיבית בלי דייר חתום</li>
+        <li><span class="m">✕</span>דייר יחיד מסוג ניאו־קלאוד או סטארטאפ AI</li>
+        <li><span class="m">✕</span>מינוף גבוה על סמך הנחה ש"הביקוש רק יעלה"</li>
+        <li><span class="m">✕</span>תמחור שמניח שמחירי המחשוב המסובסדים יישארו לנצח</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="bottomline">
+  <span class="eyebrow inst reveal" style="left:50%">השורה התחתונה</span>
+  <h2 class="reveal d1">פסק הדין</h2>
+  <div class="verdict b reveal d2" style="border-color:rgba(52,224,255,.3)">
+    <p style="margin:0 auto 16px">ההזדמנות אמיתית, והמספרים בתרחיש הבסיס מצוינים — <strong style="color:var(--cool)">תשואה על עלות דו־ספרתית ו־IRR ממונף של ~30%.</strong> אבל זה משחק של <strong>ביצוע, אשראי וחשמל — לא של תזמון השוק.</strong></p>
+    <p style="margin:0 auto">עם דייר בדירוג השקעה חתום וחשמל מובטח, פרופיל הסיכון־תשואה דומה לתשתית, לא לנדל"ן ספקולטיבי. <strong style="color:var(--bull)">בלי שני אלה — אתה בדיוק האדם שאזהרת הבועה מהחלק הקודם מדברת עליו.</strong></p>
+  </div>
+  <div class="next reveal d3">
+    <button class="backbtn" id="reportToBubble"><span>→</span> חזרה לניתוח הבועה</button>
+    <button class="backbtn" id="reportToStory" style="margin-top:8px"><span>→</span> חזרה לסיפור התשתית</button>
+    <span class="nexthint">END OF MEMORANDUM · DATA AS OF EARLY 2026</span>
+  </div>
+</section>
+
+<footer>SYSTEM&nbsp;//&nbsp;PART 03&nbsp;//&nbsp;ILLUSTRATIVE MODEL · NOT INVESTMENT ADVICE</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- reveal ---------- */
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.16});
+function observeReveals(root){(root||document).querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));}
+observeReveals(document.getElementById('part1'));
+
+/* ---------- progress + topbar ---------- */
+const prog=document.getElementById('prog'),topbar=document.getElementById('topbar');
+addEventListener('scroll',()=>{const h=document.documentElement;const sc=h.scrollTop/(h.scrollHeight-h.clientHeight||1);prog.style.width=(sc*100)+'%';topbar.classList.toggle('solid',h.scrollTop>40);},{passive:true});
+
+/* ---------- power meter ---------- */
+const meterFill=document.getElementById('meterFill'),meterRead=document.getElementById('meterRead');
+new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(e.isIntersecting){meterFill.style.width='100%';let v=0;const t=setInterval(()=>{v+=3.4;if(v>=130){v=130;clearInterval(t);}meterRead.textContent=Math.round(v)+' kW';},22);obs.unobserve(e.target);}});},{threshold:.5}).observe(document.querySelector('.meterwrap'));
+
+/* ---------- count up (works in both parts) ---------- */
+const cObs=new IntersectionObserver((es)=>{es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,to=+el.dataset.to,pre=el.dataset.pre||'',suf=el.dataset.suf||'';let v=0;const step=Math.max(1,to/40);const t=setInterval(()=>{v+=step;if(v>=to){v=to;clearInterval(t);}el.textContent=pre+Math.round(v)+suf;},30);cObs.unobserve(el);});},{threshold:.6});
+function observeNums(root){(root||document).querySelectorAll('.num').forEach(n=>cObs.observe(n));}
+observeNums(document.getElementById('part1'));
+
+/* ---------- gap bars ---------- */
+let gapDone=false;
+const gObs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting&&!gapDone){gapDone=true;document.getElementById('gapBig').style.height='220px';document.getElementById('gapSmall').style.height='32px';}});},{threshold:.5});
+
+/* ---------- money loop packets ---------- */
+function buildLoop(){
+  const loop=document.getElementById('loop');if(!loop||loop.dataset.built)return;loop.dataset.built=1;
+  const R=loop.clientWidth*0.42;
+  for(let i=0;i<6;i++){
+    const w=document.createElement('div');w.className='pkt orb';
+    w.style.animationDelay=(-i*1)+'s';
+    const dot=document.createElement('i');dot.style.transform='translateX('+R+'px)';
+    w.appendChild(dot);loop.appendChild(w);
+  }
+}
+
+/* ---------- server racks ---------- */
+const fort=document.getElementById('fortress');
+for(let i=0;i<9;i++){const r=document.createElement('div');r.className='rack';r.innerHTML='<div class="heatwave"></div>'+'<div class="u"></div>'.repeat(7);fort.appendChild(r);}
+new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(!e.isIntersecting)return;fort.querySelectorAll('.rack').forEach((r,i)=>setTimeout(()=>r.classList.add('hot'),400+i*180));obs.unobserve(e.target);});},{threshold:.4}).observe(fort);
+
+/* ---------- toast ---------- */
+const toast=document.getElementById('toast');let tT;
+function showToast(msg){toast.innerHTML=msg;toast.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>toast.classList.remove('show'),3600);}
+
+/* ---------- view switching ---------- */
+let reportInit=false;
+function go(view){
+  document.body.classList.remove('bubble','report');
+  const brand=document.getElementById('brandText'),st=document.getElementById('statusText');
+  if(view==='bubble'){
+    document.body.classList.add('bubble');
+    brand.textContent='האם זו בועה?';
+    st.innerHTML='SPEND&nbsp;<b>$400B</b>&nbsp;//&nbsp;REVENUE&nbsp;<b>$55B</b>&nbsp;//&nbsp;RISK&nbsp;<b>HIGH</b>';
+    buildLoop();
+    requestAnimationFrame(()=>{observeReveals(document.getElementById('part2'));observeNums(document.getElementById('part2'));gObs.observe(document.querySelector('.gap'));});
+  }else if(view==='report'){
+    document.body.classList.add('report');
+    brand.textContent='דוח השקעה · 100MW';
+    st.innerHTML='IRR&nbsp;<b id="stIrr">~32%</b>&nbsp;//&nbsp;YoC&nbsp;<b>10.7%</b>&nbsp;//&nbsp;MODE&nbsp;<b>DEAL ROOM</b>';
+    if(!reportInit){initReport();reportInit=true;}
+    requestAnimationFrame(()=>{observeReveals(document.getElementById('part3'));animWaterfall();});
+  }else{
+    brand.textContent='בהלת הברזלים';
+    st.innerHTML='PWR&nbsp;DEMAND&nbsp;<b>↑ 437%</b>&nbsp;//&nbsp;GRID&nbsp;<b>STRESSED</b>';
+  }
+  window.scrollTo({top:0,behavior:'auto'});
+}
+document.getElementById('toBubble').addEventListener('click',()=>go('bubble'));
+document.getElementById('toStory').addEventListener('click',()=>go('story'));
+document.getElementById('toReport').addEventListener('click',()=>go('report'));
+document.getElementById('reportToBubble').addEventListener('click',()=>go('bubble'));
+document.getElementById('reportToStory').addEventListener('click',()=>go('story'));
+
+/* ================= FINANCIAL MODEL ENGINE ================= */
+function npv(rate,cf){let s=0;for(let i=0;i<cf.length;i++)s+=cf[i]/Math.pow(1+rate,i);return s;}
+function irr(cf){let lo=-0.95,hi=4;for(let k=0;k<240;k++){const mid=(lo+hi)/2;(npv(mid,cf)>0)?lo=mid:hi=mid;}return (lo+hi)/2;}
+function computeDeal(p){
+  const totalCost=p.mw*p.costPerMW*1e6;
+  const grossRent=p.rate*(p.mw*1000)*12;
+  const noi=grossRent*p.noiMargin;
+  const yoc=noi/totalCost;
+  const value=noi/p.exitCap;
+  const profit=value-totalCost;
+  const devMargin=profit/totalCost;
+  const debt=totalCost*p.ltv;
+  const equity=totalCost-debt;
+  const interest=debt*p.intRate;
+  const leveredCF=noi-interest;
+  const coc=leveredCF/equity;
+  // 4-yr hold: 2 yrs build (no CF), 2 yrs stabilized CF, sale end yr4
+  const cf=[-equity,0,0,leveredCF,leveredCF+(value-debt)];
+  const r=irr(cf);
+  const em=(leveredCF*2+(value-debt))/equity;
+  return {totalCost,grossRent,noi,yoc,value,profit,devMargin,debt,equity,interest,leveredCF,coc,irr:r,em};
+}
+const BASE={mw:100,costPerMW:12,rate:165,noiMargin:0.65,exitCap:0.065,ltv:0.60,intRate:0.07};
+const fmtM=v=>'$'+(Math.abs(v)>=1e9?(v/1e9).toFixed(2)+'B':(v/1e6).toFixed(1)+'M');
+const fmtMp=v=>(v<0?'(':'')+'$'+(Math.abs(v)/1e6).toFixed(1)+'M'+(v<0?')':''); // unused safeguard
+const pct=v=>(v*100).toFixed(1)+'%';
+const pct0=v=>(v*100).toFixed(0)+'%';
+const mult=v=>v.toFixed(2)+'×';
+
+function initReport(){
+  // base-case headline + deal cards
+  const d=computeDeal(BASE);
+  document.getElementById('kpiYoc').textContent=pct(d.yoc);
+  document.getElementById('kpiIrr').textContent='~'+pct0(d.irr);
+  document.getElementById('kpiEm').textContent=mult(d.em);
+  document.getElementById('kpiMargin').textContent=pct0(d.devMargin);
+  document.getElementById('plNoi').textContent=fmtM(d.noi);
+  document.getElementById('plCf').textContent=fmtM(d.leveredCF);
+  document.getElementById('dYoc').textContent=pct(d.yoc);
+  document.getElementById('dCoc').textContent=pct(d.coc);
+  document.getElementById('dValue').textContent=fmtM(d.value);
+  document.getElementById('dProfit').textContent=fmtM(d.profit);
+
+  // scenarios
+  const scen={
+    Down:{...BASE,rate:130,costPerMW:13.5,noiMargin:0.60,exitCap:0.08,intRate:0.08},
+    Base:BASE,
+    Up:{...BASE,rate:200,costPerMW:11,noiMargin:0.68,exitCap:0.06,intRate:0.065}
+  };
+  for(const k in scen){
+    const r=computeDeal(scen[k]);
+    document.getElementById('sc'+k+'Yoc').textContent=pct(r.yoc);
+    document.getElementById('sc'+k+'Em').textContent=mult(r.em);
+    const irrEl=document.getElementById('sc'+k+'Irr');
+    irrEl.childNodes[0].nodeValue=(r.irr<0?'−':'')+Math.abs(r.irr*100).toFixed(0)+'% ';
+  }
+
+  // sensitivity (impact on base IRR)
+  const baseIrr=d.irr;
+  const vars=[
+    {l:'דמי שכירות',s:'$140 ↔ $195 /kW',lo:{...BASE,rate:140},hi:{...BASE,rate:195}},
+    {l:'Cap Rate ביציאה',s:'8.0% ↔ 5.5%',lo:{...BASE,exitCap:0.08},hi:{...BASE,exitCap:0.055}},
+    {l:'עלות בנייה',s:'$14M ↔ $10.5M /MW',lo:{...BASE,costPerMW:14},hi:{...BASE,costPerMW:10.5}},
+    {l:'מרווח NOI',s:'58% ↔ 70%',lo:{...BASE,noiMargin:0.58},hi:{...BASE,noiMargin:0.70}},
+    {l:'ריבית החוב',s:'8.5% ↔ 6.0%',lo:{...BASE,intRate:0.085},hi:{...BASE,intRate:0.06}}
+  ];
+  let maxDev=0;
+  vars.forEach(v=>{v.loIrr=computeDeal(v.lo).irr;v.hiIrr=computeDeal(v.hi).irr;maxDev=Math.max(maxDev,Math.abs(v.loIrr-baseIrr),Math.abs(v.hiIrr-baseIrr));});
+  const box=document.getElementById('sensBox');box.innerHTML='';
+  vars.forEach(v=>{
+    const downIrr=Math.min(v.loIrr,v.hiIrr),upIrr=Math.max(v.loIrr,v.hiIrr);
+    const wLo=Math.min(48,Math.abs(downIrr-baseIrr)/maxDev*48);
+    const wHi=Math.min(48,Math.abs(upIrr-baseIrr)/maxDev*48);
+    const row=document.createElement('div');row.className='sn';
+    row.innerHTML='<div class="sn-l">'+v.l+'<small>'+v.s+'</small></div>'+
+      '<div class="sn-track"><div class="sn-mid"></div>'+
+      '<div class="sn-fill lo" data-w="'+wLo+'" title="'+(downIrr*100).toFixed(0)+'%"></div>'+
+      '<div class="sn-fill hi" data-w="'+wHi+'" title="'+(upIrr*100).toFixed(0)+'%"></div></div>';
+    box.appendChild(row);
+  });
+  setTimeout(()=>box.querySelectorAll('.sn-fill').forEach(f=>f.style.width=f.dataset.w+'%'),120);
+
+  // interactive sliders
+  const ids=['mMw','mCost','mRate','mCap','mLtv','mInt'];
+  ids.forEach(id=>document.getElementById(id).addEventListener('input',updateModel));
+  updateModel();
+}
+
+function updateModel(){
+  const mw=+document.getElementById('mMw').value;
+  const cost=+document.getElementById('mCost').value;
+  const rate=+document.getElementById('mRate').value;
+  const cap=+document.getElementById('mCap').value;
+  const ltv=+document.getElementById('mLtv').value;
+  const int=+document.getElementById('mInt').value;
+  document.getElementById('mMwV').textContent=mw;
+  document.getElementById('mCostV').textContent=cost.toFixed(1);
+  document.getElementById('mRateV').textContent=rate;
+  document.getElementById('mCapV').textContent=cap.toFixed(2).replace(/0$/,'').replace(/\.$/,'');
+  document.getElementById('mLtvV').textContent=ltv;
+  document.getElementById('mIntV').textContent=int.toFixed(2).replace(/0$/,'').replace(/\.$/,'');
+  const r=computeDeal({mw,costPerMW:cost,rate,noiMargin:BASE.noiMargin,exitCap:cap/100,ltv:ltv/100,intRate:int/100});
+  document.getElementById('rYoc').textContent=pct(r.yoc);
+  document.getElementById('rMargin').textContent=(r.devMargin<0?'−':'')+Math.abs(r.devMargin*100).toFixed(0)+'%';
+  document.getElementById('rEm').textContent=mult(r.em);
+  document.getElementById('rIrr').textContent=(r.irr<0?'−':'')+Math.abs(r.irr*100).toFixed(0)+'%';
+  // color the IRR result
+  const irrRes=document.getElementById('rIrr').parentElement;
+  irrRes.className='res '+(r.irr>=0.20?'good':r.irr>=0.10?'warn':'bad');
+  const emRes=document.getElementById('rEm').parentElement;
+  emRes.className='res '+(r.em>=2?'good':r.em>=1?'warn':'bad');
+  // verdict pill
+  const v=document.getElementById('rVerdict');
+  if(r.irr>=0.20&&r.devMargin>=0.30){v.className='verdict-pill go';v.textContent='✅ עסקה אטרקטיבית — פרופיל תשתית. בכפוף לדייר חזק וחשמל מובטח.';}
+  else if(r.irr>=0.10){v.className='verdict-pill mid';v.textContent='⚖️ עסקה גבולית — התשואה סבירה אך הרגישות גבוהה. בדוק את ההנחות שוב.';}
+  else{v.className='verdict-pill no';v.textContent='🛑 אזור סכנה — בהנחות אלו ההון נשחק. לא לרוץ בלי שיפור מהותי.';}
+}
+
+/* cost waterfall animation */
+let wfDone=false;
+function animWaterfall(){if(wfDone)return;wfDone=true;setTimeout(()=>{document.querySelectorAll('#waterfall .wf-bar').forEach(b=>b.style.width=b.dataset.w+'%');},200);}
+
+/* ---------- spark particles (part1 mood) ---------- */
+const cv=document.getElementById('spark'),cx=cv.getContext('2d');let W,H,parts;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+resize();addEventListener('resize',resize);
+parts=Array.from({length:46},()=>({x:Math.random()*W,y:Math.random()*H,vy:-(.2+Math.random()*.7),r:Math.random()*1.8+.4,hue:Math.random()>.5?'52,224,255':'255,106,44',a:Math.random()*.5+.15}));
+function drawSpark(){cx.clearRect(0,0,W,H);if(!document.body.classList.contains('bubble')){parts.forEach(p=>{p.y+=p.vy;if(p.y<-10){p.y=H+10;p.x=Math.random()*W;}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fillStyle='rgba('+p.hue+','+p.a+')';cx.shadowBlur=8;cx.shadowColor='rgba('+p.hue+',.8)';cx.fill();});}requestAnimationFrame(drawSpark);}
+drawSpark();
+
+/* ---------- soap bubbles (part2 mood) ---------- */
+const bc=document.getElementById('bubbles'),bx=bc.getContext('2d');let BW,BH,bubs;
+function bresize(){BW=bc.width=innerWidth;BH=bc.height=innerHeight;}
+bresize();addEventListener('resize',bresize);
+function newBub(){return{x:Math.random()*BW,y:BH+Math.random()*200,r:Math.random()*34+10,vy:-(.3+Math.random()*.9),wob:Math.random()*6.28,life:1};}
+bubs=Array.from({length:26},newBub);
+function drawBubbles(){bx.clearRect(0,0,BW,BH);if(document.body.classList.contains('bubble')){bubs.forEach((b,i)=>{b.y+=b.vy;b.wob+=0.02;b.x+=Math.sin(b.wob)*.4;if(b.y<-60||b.r<2){bubs[i]=newBub();return;}const g=bx.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,b.r*.1,b.x,b.y,b.r);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(.4,'rgba(192,132,252,.10)');g.addColorStop(.75,'rgba(125,211,252,.07)');g.addColorStop(1,'rgba(255,77,109,.02)');bx.beginPath();bx.arc(b.x,b.y,b.r,0,7);bx.fillStyle=g;bx.fill();bx.lineWidth=1;bx.strokeStyle='rgba(192,132,252,.20)';bx.stroke();bx.beginPath();bx.arc(b.x-b.r*.32,b.y-b.r*.32,b.r*.16,0,7);bx.fillStyle='rgba(255,255,255,.4)';bx.fill();});}requestAnimationFrame(drawBubbles);}
+drawBubbles();
+</script>
+</body>
+</html>
